@@ -17,10 +17,12 @@ src/amostragem.py  pontos esparsos + ruído, salvar/carregar .npz
 src/plots.py     estilo único das figuras
 src/pinn.py      rede, resíduo, perdas e treino (Adam + L-BFGS)
 src/experimentos.py  rodadas do problema inverso (pula casos já feitos)
+src/inverso_classico.py  mínimos quadrados com o solver (linha de base)
 tests/           testes do solver e da amostragem
 notebooks/       01_gabarito: gabarito, convergência e dados sintéticos
                  02_pinn_direta: PINN sem dados vs. gabarito (erro L2 ~3e-4)
                  03_pinn_inversa: recupera Pe e Da de 20 medidas com ruído
+                 04_inverso_classico: mesmo problema por mínimos quadrados, paisagem do custo, 5 realizações
 dados/           dados gerados (.npz)
 resultados/      pesos, tabelas e figuras
 ```
