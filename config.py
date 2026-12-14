@@ -1,0 +1,43 @@
+"""Parâmetros do experimento, num lugar só.
+
+Todos os notebooks importam daqui: nenhum número fica solto em notebook.
+A equação, em variáveis adimensionais, é
+
+    u_t + u u_x = (1/Pe) u_xx - Da u^n,   x em [0, 1], t em [0, T]
+    u(x, 0) = 1/2 [1 - tanh((x - x0)/eps)]
+    u(0, t) = 1             (fonte, Dirichlet)
+    u_x(1, t) = 0           (saída, Neumann)
+"""
+from dataclasses import dataclass
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+DIR_DADOS = RAIZ / "dados"
+DIR_RESULTADOS = RAIZ / "resultados"
+
+
+@dataclass(frozen=True)
+class Config:
+    # Física (valores "verdadeiros" que o problema inverso tentará recuperar)
+    Pe: float = 100.0      # número de Péclet
+    Da: float = 1.0        # número de Damköhler
+    n: int = 1             # ordem da reação de precipitação
+    x0: float = 0.2        # posição inicial da frente
+    T: float = 1.0         # tempo final adimensional
+
+    # Gabarito numérico
+    N_gabarito: int = 800  # intervalos da malha espacial (h = 1/N)
+    nt_saida: int = 201    # instantes salvos em [0, T]
+
+    # Dados esparsos e experimentos (usados nas próximas etapas)
+    n_amostras: int = 20
+    niveis_ruido: tuple = (0.0, 0.01, 0.05)
+    sementes: tuple = (0, 1, 2, 3, 4)
+
+    @property
+    def eps(self) -> float:
+        """Espessura da frente inicial, compatível com a onda viajante: 4/Pe."""
+        return 4.0 / self.Pe
+
+
+CFG = Config()

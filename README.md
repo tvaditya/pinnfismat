@@ -1,0 +1,27 @@
+# pinnfismat
+
+PINNs aplicadas a um modelo toy 1D de transporte reativo (tipo Burgers–Fisher), com dados sintéticos.
+
+Equação adimensional:
+
+$$u_t + u\,u_x = \frac{1}{\mathrm{Pe}}\,u_{xx} - \mathrm{Da}\,u^n,\qquad x\in[0,1],\ t\in[0,T]$$
+
+com $u(x,0)=\tfrac12[1-\tanh((x-x_0)/\epsilon)]$, $u(0,t)=1$ e $u_x(1,t)=0$.
+
+## Estrutura
+
+```
+config.py        parâmetros de todos os experimentos
+src/solver.py    gabarito numérico (método das linhas, 2ª ordem)
+tests/           testes do solver
+notebooks/       experimentos (a seguir)
+dados/           dados gerados (.npz)
+resultados/      pesos, tabelas e figuras
+```
+
+## Como rodar
+
+```bash
+pip install -r requirements.txt
+python -m pytest tests -s
+```
