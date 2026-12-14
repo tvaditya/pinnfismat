@@ -37,6 +37,20 @@ class Config:
     semente_pontos: int = 0                         # fixa ONDE se mede
     sementes: tuple = (0, 1, 2, 3, 4)               # variam o ruído (e, depois, a rede)
 
+    # PINN: arquitetura
+    camadas_ocultas: int = 5
+    neuronios: int = 50
+
+    # PINN: pontos de treino
+    N_colocacao: int = 6000    # pontos onde se cobra a EDP (hipercubo latino)
+    N_inicial: int = 400       # pontos em t = 0
+    N_contorno: int = 200      # pontos em x = 0 e em x = 1 (cada)
+
+    # PINN: otimização (Adam e depois L-BFGS)
+    passos_adam: int = 6000
+    lr_adam: float = 1e-3
+    passos_lbfgs: int = 3000
+
     @property
     def eps(self) -> float:
         """Espessura da frente inicial, compatível com a onda viajante: 4/Pe."""
