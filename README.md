@@ -23,6 +23,7 @@ notebooks/       01_gabarito: gabarito, convergência e dados sintéticos
                  02_pinn_direta: PINN sem dados vs. gabarito (erro L2 ~3e-4)
                  03_pinn_inversa: recupera Pe e Da de 20 medidas com ruído
                  04_inverso_classico: mesmo problema por mínimos quadrados, paisagem do custo, 5 realizações
+                 05_resultados: síntese, tabela final e figuras em formato de slide (não treina nada)
 dados/           dados gerados (.npz)
 resultados/      pesos, tabelas e figuras
 ```
