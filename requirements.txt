@@ -4,3 +4,4 @@ matplotlib>=3.8
 pytest>=7
 jupyter
 torch>=2.2
+pandas>=2.0

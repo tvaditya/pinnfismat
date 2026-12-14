@@ -16,9 +16,11 @@ src/solver.py    gabarito numérico (método das linhas, 2ª ordem)
 src/amostragem.py  pontos esparsos + ruído, salvar/carregar .npz
 src/plots.py     estilo único das figuras
 src/pinn.py      rede, resíduo, perdas e treino (Adam + L-BFGS)
+src/experimentos.py  rodadas do problema inverso (pula casos já feitos)
 tests/           testes do solver e da amostragem
 notebooks/       01_gabarito: gabarito, convergência e dados sintéticos
                  02_pinn_direta: PINN sem dados vs. gabarito (erro L2 ~3e-4)
+                 03_pinn_inversa: recupera Pe e Da de 20 medidas com ruído
 dados/           dados gerados (.npz)
 resultados/      pesos, tabelas e figuras
 ```

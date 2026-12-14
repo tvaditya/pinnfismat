@@ -1,0 +1,14 @@
+{
+  "caso": "inverso_sensores_ruido1pct_s0",
+  "estrategia": "sensores",
+  "nivel": 0.01,
+  "semente": 0,
+  "Pe": 99.26092209538727,
+  "Da": 1.0095460520867998,
+  "Pe_verdadeiro": 100.0,
+  "Da_verdadeiro": 1.0,
+  "erro_rel_Pe": 0.007390779046127278,
+  "erro_rel_Da": 0.009546052086799817,
+  "erro_l2_campo": 0.005955048821240295,
+  "segundos": 805.7786878549999
+}

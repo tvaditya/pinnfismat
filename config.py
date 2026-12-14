@@ -51,6 +51,11 @@ class Config:
     lr_adam: float = 1e-3
     passos_lbfgs: int = 3000
 
+    # Problema inverso: chute inicial (longe dos verdadeiros 100 e 1) e taxa própria
+    Pe_inicial: float = 30.0
+    Da_inicial: float = 0.3
+    lr_fisicos: float = 5e-3   # Adam para log Pe e log Da (a rede usa lr_adam)
+
     @property
     def eps(self) -> float:
         """Espessura da frente inicial, compatível com a onda viajante: 4/Pe."""

@@ -60,7 +60,7 @@ class ParametrosFisicos(nn.Module):
         return torch.exp(self.log_Da)
 
     def valores(self):
-        return float(self.Pe), float(self.Da)
+        return float(self.Pe.detach()), float(self.Da.detach())
 
 
 # --- pontos de treino -----------------------------------------------------------
@@ -204,6 +204,8 @@ def treinar(pinn, pontos, pesos=None, passos_adam=None, lr=None, passos_lbfgs=No
     passos_lbfgs = cfg.passos_lbfgs if passos_lbfgs is None else passos_lbfgs
     hist = Historico()
     params = [q for q in pinn.parameters() if q.requires_grad]
+    params_rede = [q for q in pinn.rede.parameters() if q.requires_grad]
+    params_fis = [q for q in pinn.fis.parameters() if q.requires_grad]
 
     def perda_total():
         L = pinn.perdas(pontos)
@@ -220,7 +222,11 @@ def treinar(pinn, pontos, pesos=None, passos_adam=None, lr=None, passos_lbfgs=No
     t0 = time.perf_counter()
 
     # fase 1: Adam, com taxa de aprendizado caindo 10x ao longo da fase
-    opt = torch.optim.Adam(params, lr=lr)
+    # no inverso, log Pe e log Da têm taxa própria: precisam andar ~1 unidade de log
+    grupos = [{"params": params_rede, "lr": lr}]
+    if params_fis:
+        grupos.append({"params": params_fis, "lr": getattr(cfg, "lr_fisicos", lr)})
+    opt = torch.optim.Adam(grupos)
     sched = torch.optim.lr_scheduler.ExponentialLR(opt, gamma=0.1 ** (1.0 / max(passos_adam, 1)))
     for k in range(passos_adam):
         opt.zero_grad()
