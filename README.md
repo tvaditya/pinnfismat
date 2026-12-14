@@ -30,7 +30,27 @@ resultados/      pesos, tabelas e figuras
 
 ## Como rodar
 
+### Com uv (recomendado)
+
 ```bash
+uv sync                      # cria .venv/ e instala tudo (versões travadas em uv.lock)
+uv run pytest -s             # testes do solver e da amostragem
+uv run jupyter lab           # abre os notebooks
+```
+
+No VS Code, escolha como kernel o Python de `.venv/` na raiz do projeto.
+Para adicionar uma biblioteca: `uv add nome-da-biblioteca` (atualiza `pyproject.toml` e `uv.lock`).
+
+### Com pip
+
+```bash
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest tests -s
 ```
+
+## Ordem dos notebooks
+
+01 → 02 → 03 → 04 → 05. Dados, pesos treinados e resultados já estão no repositório,
+então cada notebook roda sozinho; os que treinam (02 e 03) só carregam o que já existe.
+Para treinar de novo, apague o arquivo correspondente em `resultados/modelos/` ou `resultados/inverso/`.
