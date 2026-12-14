@@ -29,10 +29,13 @@ class Config:
     N_gabarito: int = 800  # intervalos da malha espacial (h = 1/N)
     nt_saida: int = 201    # instantes salvos em [0, T]
 
-    # Dados esparsos e experimentos (usados nas próximas etapas)
-    n_amostras: int = 20
-    niveis_ruido: tuple = (0.0, 0.01, 0.05)
-    sementes: tuple = (0, 1, 2, 3, 4)
+    # Dados esparsos
+    n_amostras: int = 20                            # estratégia "espalhados"
+    sensores_x: tuple = (0.25, 0.40, 0.55, 0.70)    # estratégia "sensores":
+    sensores_t: tuple = (0.2, 0.4, 0.6, 0.8, 1.0)   #   4 posições x 5 instantes = 20
+    niveis_ruido: tuple = (0.0, 0.01, 0.05)         # desvio-padrão do ruído aditivo
+    semente_pontos: int = 0                         # fixa ONDE se mede
+    sementes: tuple = (0, 1, 2, 3, 4)               # variam o ruído (e, depois, a rede)
 
     @property
     def eps(self) -> float:

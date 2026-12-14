@@ -13,6 +13,7 @@ com $u(x,0)=\tfrac12[1-\tanh((x-x_0)/\epsilon)]$, $u(0,t)=1$ e $u_x(1,t)=0$.
 ```
 config.py        parâmetros de todos os experimentos
 src/solver.py    gabarito numérico (método das linhas, 2ª ordem)
+src/amostragem.py  pontos esparsos + ruído, salvar/carregar .npz
 tests/           testes do solver
 notebooks/       experimentos (a seguir)
 dados/           dados gerados (.npz)
