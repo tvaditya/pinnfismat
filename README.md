@@ -28,24 +28,63 @@ dados/           dados gerados (.npz)
 resultados/      pesos, tabelas e figuras
 ```
 
-## Como rodar
+## Instalação do zero (com uv)
 
-### Com uv (recomendado)
+O [uv](https://docs.astral.sh/uv/) cuida de tudo: baixa o Python certo se ele não estiver instalado,
+cria o ambiente virtual e instala as versões exatas travadas em `uv.lock`. Não é preciso ter Python, conda nem pip antes.
+
+### 1. Instalar o uv (uma vez por computador)
+
+macOS ou Linux:
 
 ```bash
-uv sync                      # cria .venv/ e instala tudo (versões travadas em uv.lock)
-uv run pytest -s             # testes do solver e da amostragem
-uv run jupyter lab           # abre os notebooks
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-No VS Code, escolha como kernel o Python de `.venv/` na raiz do projeto.
-Para adicionar uma biblioteca: `uv add nome-da-biblioteca` (atualiza `pyproject.toml` e `uv.lock`).
+No macOS também dá para usar o Homebrew: `brew install uv`.
 
-### Com pip
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Feche e reabra o terminal, e confira com `uv --version`.
+
+### 2. Baixar o projeto e criar o ambiente
+
+```bash
+git clone https://github.com/tvaditya/pinnfismat.git
+cd pinnfismat
+uv sync
+```
+
+O `uv sync` cria a pasta `.venv/` dentro do projeto e instala NumPy, SciPy, Matplotlib, pandas, PyTorch,
+JupyterLab e pytest. A primeira vez demora alguns minutos, por causa do PyTorch.
+
+### 3. Conferir e abrir
+
+```bash
+uv run pytest -s       # os testes do solver e da amostragem devem passar
+uv run jupyter lab     # abre os notebooks no navegador
+```
+
+Com `uv run` na frente, o comando usa o ambiente do projeto sem precisar ativá-lo.
+No VS Code, abra a pasta do projeto e escolha como kernel o Python de `.venv/`.
+
+### Dúvidas comuns
+
+* **Já existe um `.venv` antigo (de pip ou conda) na pasta?** Apague-o antes do `uv sync` (`rm -rf .venv`).
+  Só pode haver um ambiente, senão o Jupyter ou o VS Code podem pegar o errado.
+* **Ativou o conda (`(base)` no terminal)?** Não atrapalha o `uv run`, mas, se quiser evitar confusão, rode `conda deactivate` antes.
+* **Atualizei o repositório (`git pull`) e mudaram as dependências?** Rode `uv sync` de novo.
+* **Quero adicionar uma biblioteca:** `uv add nome-da-biblioteca` (atualiza `pyproject.toml` e `uv.lock`; faça commit dos dois).
+
+### Sem uv (pip)
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt jupyterlab
 python -m pytest tests -s
 ```
 
