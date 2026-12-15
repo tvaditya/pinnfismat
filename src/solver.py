@@ -38,8 +38,15 @@ class Resultado:
     params: dict
 
 
+REACOES = ("potencia", "logistica")
+
+
 def resolver(Pe, Da, n, x0, T, N, t_saida=None, eps=None,
-             rtol=1e-8, atol=1e-10):
+             rtol=1e-8, atol=1e-10, reacao="potencia"):
+    """reacao="potencia":  termo  -Da u^n  (sumidouro; Da = 0 é Burgers puro)
+    reacao="logistica": termo  +Da u (1 - u)  (fonte de Fisher; n é ignorado)"""
+    if reacao not in REACOES:
+        raise ValueError(f"reacao desconhecida: {reacao!r}; use {REACOES}")
     eps = 4.0 / Pe if eps is None else eps
     h = 1.0 / N
     if h * Pe >= 2.0:
@@ -56,7 +63,9 @@ def resolver(Pe, Da, n, x0, T, N, t_saida=None, eps=None,
         f = 0.5 * ub * ub
         conv = (f[2:] - f[:-2]) / (2.0 * h)
         difu = (ub[2:] - 2.0 * ub[1:-1] + ub[:-2]) / (h * h * Pe)
-        return -conv + difu - Da * v ** n
+        if reacao == "potencia":
+            return -conv + difu - Da * v ** n
+        return -conv + difu + Da * v * (1.0 - v)
 
     esparsidade = diags([1.0, 1.0, 1.0], [-1, 0, 1], shape=(N, N))
     v0 = condicao_inicial(x[1:], x0, eps)
@@ -66,7 +75,7 @@ def resolver(Pe, Da, n, x0, T, N, t_saida=None, eps=None,
         raise RuntimeError(sol.message)
 
     u = np.vstack([np.ones((1, sol.t.size)), sol.y]).T
-    params = dict(Pe=Pe, Da=Da, n=n, x0=x0, T=T, N=N, eps=eps)
+    params = dict(Pe=Pe, Da=Da, n=n, x0=x0, T=T, N=N, eps=eps, reacao=reacao)
     return Resultado(x=x, t=sol.t, u=u, params=params)
 
 
