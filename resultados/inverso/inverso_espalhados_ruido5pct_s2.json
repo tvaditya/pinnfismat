@@ -1,0 +1,14 @@
+{
+  "caso": "inverso_espalhados_ruido5pct_s2",
+  "estrategia": "espalhados",
+  "nivel": 0.05,
+  "semente": 2,
+  "Pe": 97.64501981458494,
+  "Da": 1.023792232998463,
+  "Pe_verdadeiro": 100.0,
+  "Da_verdadeiro": 1.0,
+  "erro_rel_Pe": 0.023549801854150586,
+  "erro_rel_Da": 0.023792232998463003,
+  "erro_l2_campo": 0.02406531657627833,
+  "segundos": 1021.962173042004
+}
