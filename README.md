@@ -19,6 +19,7 @@ src/pinn.py      rede, resíduo, perdas e treino (Adam + L-BFGS)
 src/experimentos.py  rodadas do problema inverso (pula casos já feitos)
 src/inverso_classico.py  mínimos quadrados com o solver (linha de base)
 src/selecao_modelo.py    experimento C: modelos candidatos de reação, AIC/BIC
+src/experimento_d.py     experimento D: ordem da reação n aprendida pela PINN
 tests/           testes do solver e da amostragem
 notebooks/       01_gabarito: gabarito, convergência e dados sintéticos
                  02_pinn_direta: PINN sem dados vs. gabarito (erro L2 ~3e-4)
@@ -26,6 +27,7 @@ notebooks/       01_gabarito: gabarito, convergência e dados sintéticos
                  04_inverso_classico: mesmo problema por mínimos quadrados, paisagem do custo, 5 realizações
                  05_resultados: síntese, tabela final e figuras em formato de slide (não treina nada)
                  06_selecao_modelo: os dados distinguem a estrutura da reação? (experimento C)
+                 07_ordem_reacao: a PINN aprende a ordem n da reação (experimento D)
 dados/           dados gerados (.npz)
 resultados/      pesos, tabelas e figuras
 ```

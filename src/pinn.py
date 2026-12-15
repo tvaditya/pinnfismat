@@ -46,10 +46,17 @@ class Rede(nn.Module):
 
 
 class ParametrosFisicos(nn.Module):
-    def __init__(self, Pe, Da, treinaveis=False):
+    """log Pe e log Da; com n_inicial, também a ordem da reação n (experimento D)."""
+    def __init__(self, Pe, Da, treinaveis=False, n_inicial=None):
         super().__init__()
         self.log_Pe = nn.Parameter(torch.tensor(float(np.log(Pe))), requires_grad=treinaveis)
         self.log_Da = nn.Parameter(torch.tensor(float(np.log(Da))), requires_grad=treinaveis)
+        if n_inicial is not None:
+            self.n_ordem = nn.Parameter(torch.tensor(float(n_inicial)), requires_grad=True)
+
+    @property
+    def n_aprendido(self):
+        return hasattr(self, "n_ordem")
 
     @property
     def Pe(self):
@@ -109,12 +116,13 @@ def _grad(y, x):
 
 
 class PINN(nn.Module):
-    def __init__(self, cfg, Pe=None, Da=None, inverso=False):
+    def __init__(self, cfg, Pe=None, Da=None, inverso=False, n_inicial=None):
+        """n_inicial: se dado, a ordem da reação vira um parâmetro treinável (experimento D)."""
         super().__init__()
         self.cfg = cfg
         self.n = cfg.n
         self.rede = Rede(cfg.camadas_ocultas, cfg.neuronios, cfg.T)
-        self.fis = ParametrosFisicos(Pe or cfg.Pe, Da or cfg.Da, treinaveis=inverso)
+        self.fis = ParametrosFisicos(Pe or cfg.Pe, Da or cfg.Da, treinaveis=inverso, n_inicial=n_inicial)
 
     def forward(self, x, t):
         return self.rede(x, t)
@@ -126,7 +134,12 @@ class PINN(nn.Module):
         u_t = _grad(u, t)
         u_x = _grad(u, x)
         u_xx = _grad(u_x, x)
-        return u_t + u * u_x - u_xx / self.fis.Pe + self.fis.Da * u ** self.n
+        if self.fis.n_aprendido:
+            # u^n com n contínuo: u >= 1e-8 evita a base negativa e o 0 * log 0 no gradiente em n
+            reacao = torch.clamp(u, min=1e-8) ** self.fis.n_ordem
+        else:
+            reacao = u ** self.n
+        return u_t + u * u_x - u_xx / self.fis.Pe + self.fis.Da * reacao
 
     def perdas(self, p):
         """Cada termo da perda, separado (dicionário de tensores escalares)."""
@@ -169,6 +182,7 @@ class Historico:
     Pe: list = field(default_factory=list)
     Da: list = field(default_factory=list)
     erro_l2: list = field(default_factory=list)
+    n_ordem: list = field(default_factory=list)
     segundos: float = 0.0
 
     def registrar(self, passo, fase, total, L, fis, erro=np.nan):
@@ -180,6 +194,8 @@ class Historico:
         Pe, Da = fis.valores()
         self.Pe.append(Pe)
         self.Da.append(Da)
+        if fis.n_aprendido:
+            self.n_ordem.append(float(fis.n_ordem.detach()))
         self.erro_l2.append(erro)
 
     def como_dict(self):
@@ -187,6 +203,8 @@ class Historico:
                  total=np.array(self.total), Pe=np.array(self.Pe), Da=np.array(self.Da),
                  erro_l2=np.array(self.erro_l2), segundos=self.segundos)
         d.update({f"perda_{k}": np.array(v) for k, v in self.termos.items()})
+        if self.n_ordem:
+            d["n"] = np.array(self.n_ordem)
         return d
 
 
@@ -216,8 +234,9 @@ def treinar(pinn, pontos, pesos=None, passos_adam=None, lr=None, passos_lbfgs=No
         hist.registrar(passo, fase, total, L, pinn.fis, erro)
         if verbose and (passo % (10 * registrar_cada) == 0):
             Pe, Da = pinn.fis.valores()
+            extra = f"  n {float(pinn.fis.n_ordem.detach()):.3f}" if pinn.fis.n_aprendido else ""
             print(f"[{fase:5s} {passo:6d}] perda {float(total.detach()):.3e}  "
-                  f"edp {float(L['edp'].detach()):.2e}  erro L2 {erro:.2e}  Pe {Pe:7.2f}  Da {Da:.3f}")
+                  f"edp {float(L['edp'].detach()):.2e}  erro L2 {erro:.2e}  Pe {Pe:7.2f}  Da {Da:.3f}{extra}")
 
     t0 = time.perf_counter()
 
@@ -272,6 +291,7 @@ def salvar(pinn, hist, caminho):
 
 def carregar(cfg, caminho, inverso=False):
     pacote = torch.load(caminho, weights_only=False)
-    pinn = PINN(cfg, inverso=inverso)
+    n_ini = 1.0 if "fis.n_ordem" in pacote["estado"] else None
+    pinn = PINN(cfg, inverso=inverso, n_inicial=n_ini)
     pinn.load_state_dict(pacote["estado"])
     return pinn, pacote["historico"]

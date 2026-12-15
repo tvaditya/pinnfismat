@@ -64,7 +64,10 @@ def resolver(Pe, Da, n, x0, T, N, t_saida=None, eps=None,
         conv = (f[2:] - f[:-2]) / (2.0 * h)
         difu = (ub[2:] - 2.0 * ub[1:-1] + ub[:-2]) / (h * h * Pe)
         if reacao == "potencia":
-            return -conv + difu - Da * v ** n
+            if float(n).is_integer():
+                return -conv + difu - Da * v ** n
+            # n fracionário: u^n só existe para u >= 0
+            return -conv + difu - Da * np.maximum(v, 0.0) ** n
         return -conv + difu + Da * v * (1.0 - v)
 
     esparsidade = diags([1.0, 1.0, 1.0], [-1, 0, 1], shape=(N, N))

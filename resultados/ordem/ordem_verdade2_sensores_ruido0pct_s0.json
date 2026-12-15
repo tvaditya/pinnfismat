@@ -1,0 +1,13 @@
+{
+  "caso": "ordem_verdade2_sensores_ruido0pct_s0",
+  "metodo": "PINN",
+  "verdade_n": 2,
+  "estrategia": "sensores",
+  "nivel": 0.0,
+  "semente": 0,
+  "Pe": 100.17038167041704,
+  "Da": 0.999964253349401,
+  "n": 1.9971910128898902,
+  "erro_l2_campo": 0.0003810246974718912,
+  "segundos": 946.8614478539998
+}
