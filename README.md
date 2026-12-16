@@ -28,6 +28,7 @@ notebooks/       01_gabarito: gabarito, convergência e dados sintéticos
                  05_resultados: síntese, tabela final e figuras em formato de slide (não treina nada)
                  06_selecao_modelo: os dados distinguem a estrutura da reação? (experimento C)
                  07_ordem_reacao: a PINN aprende a ordem n da reação (experimento D)
+                 08_ler_dados: carrega os dados sintéticos (observações e gabarito) em DataFrames
 dados/           dados gerados (.npz)
 resultados/      pesos, tabelas e figuras
 ```
